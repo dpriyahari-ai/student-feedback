@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.env
+data/*.db
+data/uploads/*
+!data/uploads/.gitkeep
+.vscode/
+.idea/
