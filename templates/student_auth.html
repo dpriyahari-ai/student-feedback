@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Student {{ 'Login' if mode == 'login' else 'Register' }} — VoiceBox{% endblock %}
+{% block body %}
+<div class="aurora-body">
+    <div class="aurora-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <header class="aurora-nav">
+        <a href="{{ url_for('index') }}" class="aurora-brand">
+            <span class="brand-mark">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </span>
+            <span>VoiceBox<span class="aurora-dot">.</span></span>
+        </a>
+        <div class="flex gap-2">
+            <a href="{{ url_for('index') }}" class="btn-glass btn-sm">Home</a>
+            <a href="{{ url_for('faculty_login') }}" class="btn-glass btn-sm">Faculty</a>
+        </div>
+    </header>
+
+    <div class="glass-auth-wrap">
+        <div class="glass-auth-card">
+            <div class="glass-tabs">
+                <a href="{{ url_for('student_login') }}" class="glass-tab {% if mode == 'login' %}active{% endif %}">Login</a>
+                <a href="{{ url_for('student_register') }}" class="glass-tab {% if mode == 'register' %}active{% endif %}">Register</a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for cat, msg in messages %}
+                        <div class="alert alert-{{ cat }}">
+                            <span>{{ msg }}</span>
+                            <button type="button" class="alert-close" style="background:none;border:none;color:inherit;cursor:pointer;font-size:16px;">&times;</button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if mode == 'login' %}
+                <h2>Student Login</h2>
+                <p class="muted text-sm mb-3">Enter your Student Name, Student ID &amp; Password</p>
+                <form method="POST" action="{{ url_for('student_login') }}">
+                    <div class="form-group">
+                        <label class="form-label">Student Name</label>
+                        <input type="text" name="full_name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Student ID</label>
+                        <input type="text" name="student_id" placeholder="Enter your Student ID" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" placeholder="••••••" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn-glow btn-block" style="margin-top:8px;">Open My Account &rarr;</button>
+                </form>
+            {% else %}
+                <h2>Student Registration</h2>
+                <p class="muted text-sm mb-3">Register once with a unique Student ID &amp; Name</p>
+                <form method="POST" action="{{ url_for('student_register') }}">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Unique Student ID *</label>
+                            <input type="text" name="student_id" value="{{ form_data.student_id if form_data else '' }}" placeholder="CS2024010" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Unique Full Name *</label>
+                            <input type="text" name="full_name" value="{{ form_data.full_name if form_data else '' }}" placeholder="Kiran Kumar" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Department</label>
+                            <select name="department">
+                                {% for d in departments %}<option>{{ d }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Semester</label>
+                            <select name="semester">
+                                {% for sem in semesters %}<option {% if sem == 'Semester 6' %}selected{% endif %}>{{ sem }}</option>{% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email (optional)</label>
+                        <input type="email" name="email" value="{{ form_data.email if form_data else '' }}" placeholder="student@college.edu">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Strong Password *</label>
+                            <input type="password" name="password" id="reg-password" minlength="8" placeholder="Min 8 chars (A-z, 0-9, @#!)" required autocomplete="new-password">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirm *</label>
+                            <input type="password" name="confirm_password" minlength="8" placeholder="Repeat password" required autocomplete="new-password">
+                        </div>
+                    </div>
+                    <div class="pw-rules dark" id="reg-pw-rules">
+                        <span data-rule="len">&#10005; 8+ chars</span>
+                        <span data-rule="upper">&#10005; Uppercase</span>
+                        <span data-rule="lower">&#10005; Lowercase</span>
+                        <span data-rule="num">&#10005; Number</span>
+                        <span data-rule="spec">&#10005; Special (@#!)</span>
+                    </div>
+                    <button type="submit" class="btn-glow btn-block" style="margin-top:10px;">Register &amp; Continue &rarr;</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
