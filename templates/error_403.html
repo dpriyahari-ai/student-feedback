@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Access Denied (403) — VoiceBox{% endblock %}
+{% block body %}
+<div class="aurora-body">
+    <div class="aurora-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+    <div class="glass-auth-wrap">
+        <div class="glass-auth-card" style="text-align:center;">
+            <div style="font-size:48px;margin-bottom:10px;">&#128274;</div>
+            <h2>403 — Access Denied</h2>
+            <p class="muted text-sm" style="margin-bottom:22px;">
+                This problem record or uploaded photo is private and cannot be viewed from your account.
+            </p>
+            <a href="{{ url_for('index') }}" class="btn-glow">Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
