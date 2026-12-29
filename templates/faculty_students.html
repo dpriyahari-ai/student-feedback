@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Registered Students — Faculty Dashboard{% endblock %}
+{% block body %}
+<div class="student-shell" data-faculty-portal="1">
+    <nav class="faculty-nav-bar">
+        <div class="flex items-center gap-2">
+            <div class="brand-icon" style="background:linear-gradient(135deg,#a855f7,#6366f1);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+            </div>
+            <div>
+                <div style="font-weight:800;font-size:16px;">VoiceBox<span style="color:#c084fc;">.</span></div>
+                <div style="font-size:11px;color:#c7d2fe;">Registered Students</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <a href="{{ url_for('faculty_dashboard') }}" class="btn btn-ghost-dark btn-sm">&larr; Problems</a>
+            <a href="{{ url_for('faculty_export_csv') }}" class="btn btn-ghost-dark btn-sm">&#11015; Export CSV</a>
+            <span class="badge" style="background:rgba(255,255,255,0.16);color:#fff;">{{ faculty_dept }}</span>
+            <span style="font-weight:600;">{{ faculty_name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-ghost-dark btn-sm">Logout</a>
+        </div>
+    </nav>
+
+    <div class="page-content">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Registered Students ({{ students|length }})</h3>
+                <span class="badge badge-primary">Unique Student ID &amp; Name</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Department</th>
+                            <th>Semester</th>
+                            <th>Logins</th>
+                            <th>Total Problems</th>
+                            <th>Pending</th>
+                            <th>In Progress</th>
+                            <th>Resolved</th>
+                            <th>Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td><span class="badge badge-primary">{{ s.student_id }}</span></td>
+                            <td><strong>{{ s.full_name }}</strong><br><span class="text-sm muted">{{ s.email or '—' }}</span></td>
+                            <td>{{ s.department }}</td>
+                            <td>{{ s.semester }}</td>
+                            <td>{{ s.login_count }}</td>
+                            <td><strong>{{ s.total_problems }}</strong></td>
+                            <td>{{ s.pending_count or 0 }}</td>
+                            <td>{{ s.in_progress_count or 0 }}</td>
+                            <td>{{ s.resolved_count or 0 }}</td>
+                            <td class="text-sm muted">{{ s.created_at[:10] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
