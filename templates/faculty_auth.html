@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Faculty {{ 'Login' if mode == 'login' else 'Register' }} — VoiceBox{% endblock %}
+{% block body %}
+<div class="aurora-body">
+    <div class="aurora-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <header class="aurora-nav">
+        <a href="{{ url_for('index') }}" class="aurora-brand">
+            <span class="brand-mark">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </span>
+            <span>VoiceBox<span class="aurora-dot">.</span></span>
+        </a>
+        <div class="flex gap-2">
+            <a href="{{ url_for('index') }}" class="btn-glass btn-sm">Home</a>
+            <a href="{{ url_for('student_login') }}" class="btn-glass btn-sm">Student</a>
+        </div>
+    </header>
+
+    <div class="glass-auth-wrap">
+        <div class="glass-auth-card">
+            <div class="glass-tabs">
+                <a href="{{ url_for('faculty_login') }}" class="glass-tab {% if mode == 'login' %}active purple{% endif %}">Login</a>
+                <a href="{{ url_for('faculty_register') }}" class="glass-tab {% if mode == 'register' %}active purple{% endif %}">Register</a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for cat, msg in messages %}
+                        <div class="alert alert-{{ cat }}">
+                            <span>{{ msg }}</span>
+                            <button type="button" class="alert-close" style="background:none;border:none;color:inherit;cursor:pointer;font-size:16px;">&times;</button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if mode == 'login' %}
+                <h2>Faculty Login</h2>
+                <p class="muted text-sm mb-3">View &amp; manage student problems</p>
+                <form method="POST" action="{{ url_for('faculty_login') }}">
+                    <div class="form-group">
+                        <label class="form-label">Faculty Username</label>
+                        <input type="text" name="username" placeholder="Enter username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" placeholder="••••••" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn-glow purple btn-block" style="margin-top:8px;">Sign In &rarr;</button>
+                </form>
+            {% else %}
+                <h2>Faculty Registration</h2>
+                <p class="muted text-sm mb-3">Create a secure Faculty account</p>
+                <form method="POST" action="{{ url_for('faculty_register') }}">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Username *</label>
+                            <input type="text" name="username" value="{{ form_data.username if form_data else '' }}" placeholder="e.g. prof_rao" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" name="full_name" value="{{ form_data.full_name if form_data else '' }}" placeholder="Dr. Rao" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <select name="department">
+                            {% for d in departments %}<option>{{ d }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email (optional)</label>
+                        <input type="email" name="email" value="{{ form_data.email if form_data else '' }}" placeholder="faculty@college.edu">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Strong Password *</label>
+                            <input type="password" name="password" id="fac-password" minlength="8" placeholder="Min 8 chars" required autocomplete="new-password">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirm *</label>
+                            <input type="password" name="confirm_password" minlength="8" placeholder="Repeat" required autocomplete="new-password">
+                        </div>
+                    </div>
+                    <div class="pw-rules dark" id="fac-pw-rules">
+                        <span data-rule="len">&#10005; 8+ chars</span>
+                        <span data-rule="upper">&#10005; Uppercase</span>
+                        <span data-rule="lower">&#10005; Lowercase</span>
+                        <span data-rule="num">&#10005; Number</span>
+                        <span data-rule="spec">&#10005; Special (@#!)</span>
+                    </div>
+                    <button type="submit" class="btn-glow purple btn-block" style="margin-top:10px;">Create Faculty Account &rarr;</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
