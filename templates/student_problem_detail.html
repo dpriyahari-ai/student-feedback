@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Problem #{{ p.id }} — VoiceBox{% endblock %}
+{% block body %}
+<div class="student-shell">
+    <nav class="student-nav">
+        <div class="flex items-center gap-2">
+            <div class="brand-icon" style="background:linear-gradient(135deg,#6366f1,#06b6d4);">VB</div>
+            <div style="font-weight:700;">Student Dashboard</div>
+        </div>
+        <div class="nav-right">
+            <a href="{{ url_for('student_dashboard') }}" class="btn btn-ghost-dark btn-sm">&larr; Back</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-ghost-dark btn-sm">Logout</a>
+        </div>
+    </nav>
+
+    <div class="page-content" style="max-width:820px;">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title" style="font-size:19px;">Problem #{{ p.id }} — {{ p.category }}</h2>
+                    <p class="card-subtitle">{{ p.student_name }} ({{ p.student_id }}) &bull; Submitted {{ p.created_at }}</p>
+                </div>
+                <span class="badge {% if p.status == 'Resolved' %}status-resolved{% elif p.status == 'In Progress' %}status-in-progress{% else %}status-pending{% endif %}">
+                    {{ p.status }}
+                </span>
+            </div>
+
+            <div class="grid grid-3 mb-3">
+                <div style="background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;">
+                    <div class="text-sm muted">Category</div>
+                    <strong>{{ p.category }}</strong>
+                </div>
+                <div style="background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;">
+                    <div class="text-sm muted">Type</div>
+                    <strong>{{ p.subcategory or '—' }}</strong>
+                </div>
+                <div style="background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;">
+                    <div class="text-sm muted">Subject</div>
+                    <strong>{{ p.subject or 'General' }}</strong>
+                </div>
+            </div>
+
+            <h4>Problem Description</h4>
+            {% if p.priority == 'Critical' %}
+            <div class="emergency-callout" style="margin-bottom:12px;">
+                <strong>&#128680; CRITICAL / EMERGENCY</strong>{% if p.emergency_note %} — {{ p.emergency_note }}{% endif %}
+            </div>
+            {% endif %}
+            <p style="background:#f8fafc;padding:14px;border-radius:8px;border:1px solid #e2e8f0;margin:0 0 16px;">{{ p.description }}</p>
+
+            {% if p.photo_filename %}
+            <h4>Uploaded Photo</h4>
+            <img src="{{ url_for('serve_upload', filename=p.photo_filename) }}"
+                 style="max-width:100%;max-height:380px;border-radius:10px;border:1px solid #e2e8f0;cursor:pointer;margin-bottom:16px;"
+                 data-lightbox="{{ url_for('serve_upload', filename=p.photo_filename) }}"
+                 data-caption="Problem #{{ p.id }}"
+                 alt="Uploaded Photo">
+            {% endif %}
+
+            {% if p.response_text %}
+            <div class="admin-reply-box" style="margin-bottom:16px;">
+                <strong>{{ p.responded_by or 'Staff' }} Response ({{ p.updated_at }}):</strong>
+                <p style="margin:4px 0 0;">{{ p.response_text }}</p>
+            </div>
+            {% else %}
+            <div class="alert alert-info" style="margin-bottom:16px;">
+                <span>Current Status: <strong>{{ p.status }}</strong>. Any reply from Faculty will appear here.</span>
+            </div>
+            {% endif %}
+
+            <!-- Edit / Fix Mistake Form -->
+            <div style="border-top:1px solid #e2e8f0;padding-top:16px;">
+                <div class="flex justify-between items-center mb-2">
+                    <h4 style="margin:0;">Made a mistake? Edit Problem #{{ p.id }}</h4>
+                    <form method="POST" action="{{ url_for('student_delete_problem', problem_id=p.id) }}" onsubmit="return confirm('Delete problem #{{ p.id }} permanently?');" style="margin:0;">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete Problem</button>
+                    </form>
+                </div>
+                <form method="POST" action="{{ url_for('student_edit_problem', problem_id=p.id) }}" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select name="category">
+                                {% for cat in main_categories %}
+                                    <option value="{{ cat }}" {% if p.category == cat %}selected{% endif %}>{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Priority</label>
+                            <select name="priority">
+                                <option value="Normal" {% if p.priority != 'Critical' %}selected{% endif %}>Normal</option>
+                                <option value="Critical" {% if p.priority == 'Critical' %}selected{% endif %}>&#128680; Critical / Emergency</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Education Type (if applicable)</label>
+                            <select name="subcategory">
+                                {% for sub in education_subcategories %}
+                                    <option value="{{ sub }}" {% if p.subcategory == sub %}selected{% endif %}>{{ sub }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Subject (if applicable)</label>
+                            <select name="subject">
+                                {% for subj in subjects %}
+                                    <option value="{{ subj }}" {% if p.subject == subj %}selected{% endif %}>{{ subj }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Emergency Note (only if Critical)</label>
+                        <input type="text" name="emergency_note" value="{{ p.emergency_note or '' }}" placeholder="Optional urgent note for Faculty...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Problem Description *</label>
+                        <textarea name="description" required>{{ p.description }}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Replace Photo (optional)</label>
+                        <input type="file" name="photo" accept="image/png,image/jpeg,image/gif,image/webp">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Updated Problem</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
