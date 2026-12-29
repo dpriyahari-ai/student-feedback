@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}VoiceBox — Student Problem Management{% endblock %}
+{% block body %}
+<div class="aurora-body">
+    <div class="aurora-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <header class="aurora-nav">
+        <a href="{{ url_for('index') }}" class="aurora-brand">
+            <span class="brand-mark">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </span>
+            <span>VoiceBox<span class="aurora-dot">.</span></span>
+        </a>
+        <div class="aurora-status">
+            <span class="pulse-dot"></span>
+            Private &bull; Secure
+        </div>
+    </header>
+
+    <main class="aurora-main">
+        <h1 class="aurora-title">
+            Report Easily.<br>
+            <span class="aurora-gradient">Resolve Faster.</span>
+        </h1>
+        <p class="aurora-tag">Student Problem Management System</p>
+
+        <div class="glass-portal-grid">
+            <!-- Student Card -->
+            <div class="glass-card">
+                <div>
+                    <div class="glass-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <h2>Student</h2>
+                    <p class="glass-sub">Education &amp; Activity problems</p>
+                </div>
+                <div class="glass-actions">
+                    <a href="{{ url_for('student_login') }}" class="btn-glow">Login &rarr;</a>
+                    <a href="{{ url_for('student_register') }}" class="btn-glass">Register</a>
+                </div>
+            </div>
+
+            <!-- Faculty Card -->
+            <div class="glass-card faculty-glow">
+                <div>
+                    <div class="glass-icon purple">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                        </svg>
+                    </div>
+                    <h2>Faculty</h2>
+                    <p class="glass-sub">View, alerts &amp; update status</p>
+                </div>
+                <div class="glass-actions">
+                    <a href="{{ url_for('faculty_login') }}" class="btn-glow purple">Login &rarr;</a>
+                    <a href="{{ url_for('faculty_register') }}" class="btn-glass">Register</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="aurora-foot">
+        Unique Student ID &bull; Emergency Alerts &bull; Photo Uploads
+    </footer>
+</div>
+{% endblock %}
