@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VoiceBox — Student Problem Management{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% block body %}{% endblock %}
+
+    <!-- Full-size Photo Lightbox Modal -->
+    <div id="photo-lightbox" class="lightbox-modal" role="dialog" aria-modal="true">
+        <div class="lightbox-inner">
+            <button type="button" class="lightbox-close" aria-label="Close">&times;</button>
+            <img id="lightbox-img" src="" alt="Uploaded Problem Photo">
+            <div id="lightbox-caption" class="lightbox-caption"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
