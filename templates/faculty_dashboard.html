@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Faculty Dashboard — VoiceBox{% endblock %}
+{% block body %}
+<div class="student-shell" data-faculty-portal="1">
+    <nav class="faculty-nav-bar">
+        <div class="flex items-center gap-2">
+            <div class="brand-icon" style="background:linear-gradient(135deg,#a855f7,#6366f1);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+            </div>
+            <div>
+                <div style="font-weight:800;font-size:16px;">VoiceBox<span style="color:#c084fc;">.</span></div>
+                <div style="font-size:11px;color:#c7d2fe;">Faculty Dashboard</div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+            <a href="{{ url_for('faculty_students') }}" class="btn btn-ghost-dark btn-sm">&#128101; Students</a>
+            <a href="{{ url_for('faculty_export_csv') }}" class="btn btn-ghost-dark btn-sm">&#11015; Export CSV</a>
+            <!-- Enable Browser Desktop Notifications -->
+            <button type="button" id="enable-desktop-alerts-btn" class="btn btn-ghost-dark btn-sm" title="Get instant desktop alerts even when this tab is in the background">
+                &#128276; Enable Alerts
+            </button>
+
+            <!-- Live Emergency Notification Bell -->
+            <div class="notif-wrap">
+                <button type="button" id="notif-bell-btn" class="notif-bell-btn {% if unread_count > 0 %}has-unread{% endif %}" aria-label="Emergency Notifications">
+                    &#128680;
+                    <span id="notif-badge" class="notif-badge" style="{% if unread_count == 0 %}display:none;{% endif %}">{{ unread_count }}</span>
+                </button>
+
+                <div id="notif-panel" class="notif-panel">
+                    <div class="notif-panel-head">
+                        <strong>Emergency Alerts</strong>
+                        <button type="button" id="notif-clear-all-btn" class="btn-link-clear">Clear All</button>
+                    </div>
+                    <div id="notif-list" class="notif-list">
+                        {% if notifications %}
+                            {% for n in notifications %}
+                            <div class="notif-item {% if not n.is_read %}unread{% endif %}" data-notif-id="{{ n.id }}">
+                                <div class="notif-item-body">
+                                    <div class="notif-item-title">
+                                        &#128680; {{ n.student_name }} <span class="badge badge-primary" style="font-size:10px;padding:1px 6px;">{{ n.student_id }}</span>
+                                    </div>
+                                    <div class="notif-item-note">{{ n.emergency_note or n.description }}</div>
+                                    <div class="notif-item-time">#{{ n.problem_id }} &bull; {{ n.category }} &bull; {{ n.created_at }}</div>
+                                </div>
+                                <button type="button" class="notif-dismiss-btn" data-dismiss-notif="{{ n.id }}" title="Clear alert quietly">&times;</button>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="notif-empty">No active emergency alerts &#10003;</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <span class="badge" style="background:rgba(255,255,255,0.16);color:#fff;">{{ faculty_dept }}</span>
+            <span style="font-weight:600;">{{ faculty_name }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-ghost-dark btn-sm">Logout</a>
+        </div>
+    </nav>
+
+    <!-- Non-blocking Floating Emergency Toast Stack -->
+    <div id="emergency-toast-stack" class="emergency-toast-stack"></div>
+
+    <div class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for cat, msg in messages %}
+                    <div class="alert alert-{{ cat }}">
+                        <span>{{ msg }}</span>
+                        <button type="button" class="alert-close" style="background:none;border:none;cursor:pointer;font-size:16px;">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Summary KPIs -->
+        <div class="grid grid-4 mb-3">
+            <div class="kpi-card red">
+                <div class="kpi-label">&#128680; Critical / Emergency</div>
+                <div class="kpi-value">{{ stats.critical_open }}</div>
+                <div class="kpi-note">Active unresolved alerts</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-label">Pending</div>
+                <div class="kpi-value">{{ stats.pending }}</div>
+                <div class="kpi-note">Total open: {{ stats.total_problems }}</div>
+            </div>
+            <div class="kpi-card info">
+                <div class="kpi-label">In Progress</div>
+                <div class="kpi-value">{{ stats.in_progress }}</div>
+                <div class="kpi-note">{{ stats.education }} Edu &bull; {{ stats.other }} Other</div>
+            </div>
+            <div class="kpi-card green">
+                <div class="kpi-label">Resolved</div>
+                <div class="kpi-value">{{ stats.resolved }}</div>
+                <div class="kpi-note">{{ stats.with_photo }} with photos</div>
+            </div>
+        </div>
+
+        <!-- Filters & Quiet Clear Controls -->
+        <div class="card">
+            <form method="GET" action="{{ url_for('faculty_dashboard') }}" class="problem-filter-bar-5">
+                <div>
+                    <label class="form-label">Search Student / ID / Note</label>
+                    <input type="text" name="q" value="{{ filters.q }}" placeholder="e.g. CS2024001, urgent, projector...">
+                </div>
+                <div>
+                    <label class="form-label">Category</label>
+                    <select name="category">
+                        <option value="">All Categories</option>
+                        {% for cat in main_categories %}
+                            <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Priority</label>
+                    <select name="priority">
+                        <option value="">All Priorities</option>
+                        <option value="Critical" {% if filters.priority == 'Critical' %}selected{% endif %}>&#128680; Critical / Emergency</option>
+                        <option value="Normal" {% if filters.priority == 'Normal' %}selected{% endif %}>Normal</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Status</label>
+                    <select name="status">
+                        <option value="">All Statuses</option>
+                        {% for st in status_options %}
+                            <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a href="{{ url_for('faculty_dashboard') }}" class="btn btn-outline">Reset</a>
+                </div>
+            </form>
+
+            <!-- Quiet Clear Workspace Toolbar -->
+            <div class="flex justify-between items-center flex-wrap gap-2" style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+                <div class="text-sm muted">
+                    Clear handled items quietly from your view — Student records stay safe.
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                    <form method="POST" action="{{ url_for('faculty_clear_resolved') }}" style="margin:0;">
+                        <button type="submit" class="btn btn-outline btn-sm">&#129529; Clear Resolved</button>
+                    </form>
+                    {% if hidden_count > 0 %}
+                        {% if show_cleared %}
+                            <a href="{{ url_for('faculty_dashboard') }}" class="btn btn-outline btn-sm">Hide Cleared</a>
+                        {% else %}
+                            <a href="{{ url_for('faculty_dashboard', show_cleared=1) }}" class="btn btn-outline btn-sm">View Cleared ({{ hidden_count }})</a>
+                        {% endif %}
+                        <form method="POST" action="{{ url_for('faculty_restore_problems') }}" style="margin:0;">
+                            <button type="submit" class="btn btn-outline btn-sm">&#8634; Restore All</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Problem List -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Student Problems ({{ problems|length }})</h3>
+                <span class="badge badge-slate">Live Alerts Active</span>
+            </div>
+
+            {% if problems %}
+                {% for p in problems %}
+                <div class="submission-item {% if p.priority == 'Critical' and p.status != 'Resolved' %}problem-critical-card{% endif %}" id="faculty-problem-card-{{ p.id }}">
+                    <div class="submission-head">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <strong style="font-size:15px;">#{{ p.id }} &bull; {{ p.student_name }}</strong>
+                                <span class="badge badge-primary">{{ p.student_id }}</span>
+                                {% if p.priority == 'Critical' %}
+                                    <span class="badge badge-emergency">&#128680; EMERGENCY</span>
+                                {% endif %}
+                                <span class="badge {% if p.category == 'Education Problems' %}badge-primary{% else %}badge-info{% endif %}">{{ p.category }}</span>
+                                {% if p.subcategory and p.category == 'Education Problems' %}
+                                    <span class="badge badge-slate">{{ p.subcategory }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-sm muted" style="margin-top:3px;">
+                                {% if p.subject %}<strong>{{ p.subject }}</strong> &bull; {% endif %}Submitted {{ p.created_at }}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="badge {% if p.status == 'Resolved' %}status-resolved{% elif p.status == 'In Progress' %}status-in-progress{% else %}status-pending{% endif %}">
+                                {{ p.status }}
+                            </span>
+                            <button type="button"
+                                    class="btn btn-outline btn-sm"
+                                    data-quiet-hide="{{ p.id }}"
+                                    title="Clear this item quietly from your view without deleting Student records">
+                                &#10005; Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    {% if p.priority == 'Critical' %}
+                    <div class="emergency-callout">
+                        <strong>&#128680; Emergency Note:</strong> {{ p.emergency_note or 'Student marked this problem as critical / emergency.' }}
+                    </div>
+                    {% endif %}
+
+                    <div class="flex gap-3 flex-wrap" style="align-items:flex-start;margin:10px 0;">
+                        <p style="flex:1;min-width:240px;background:#f8fafc;border:1px solid #e2e8f0;padding:11px 13px;border-radius:8px;margin:0;">
+                            {{ p.description }}
+                        </p>
+                        {% if p.photo_filename %}
+                        <div>
+                            <img src="{{ url_for('serve_upload', filename=p.photo_filename) }}"
+                                 class="problem-photo-thumb"
+                                 data-lightbox="{{ url_for('serve_upload', filename=p.photo_filename) }}"
+                                 data-caption="#{{ p.id }} — {{ p.student_name }} ({{ p.student_id }})"
+                                 alt="Student Uploaded Photo">
+                            <div class="text-sm muted" style="text-align:center;margin-top:3px;">Click to enlarge</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <form method="POST" action="{{ url_for('faculty_dashboard', **request.args.to_dict()) }}" style="background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;">
+                        <input type="hidden" name="problem_id" value="{{ p.id }}">
+                        <div class="grid grid-asymmetric" style="gap:10px;align-items:end;">
+                            <div>
+                                <label class="form-label">Faculty Response (visible to {{ p.student_id }})</label>
+                                <input type="text" name="response_text" value="{{ p.response_text }}" placeholder="Add guidance, schedule, or resolution note...">
+                            </div>
+                            <div class="flex gap-2 items-center">
+                                <select name="status" style="width:150px;">
+                                    {% for st in status_options %}
+                                        <option value="{{ st }}" {% if p.status == st %}selected{% endif %}>{{ st }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="muted" style="text-align:center;padding:30px;">No active problems in your view. {% if hidden_count > 0 %}Click <strong>View Cleared ({{ hidden_count }})</strong> to check cleared records.{% endif %}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
